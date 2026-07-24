@@ -6,7 +6,7 @@ from app.core.config import settings
 
 app = FastAPI(
     title="PodFlow API",
-    description="基于 NotebookLM 的 AI 播客生成平台",
+    description="基于 NotebookLM 的 AI 播客生成平台 - 将网页、文本、视频转化为自然对话播客",
     version="0.1.0",
 )
 
@@ -28,9 +28,14 @@ async def startup_event():
     await init_db()
 
 
-app.include_router(podcasts.router, prefix="/api/podcasts", tags=["podcasts"])
+app.include_router(podcasts.router, prefix="/api/podcasts", tags=["播客管理"])
 
 
 @app.get("/api/health")
 async def health_check():
-    return {"status": "ok", "version": "0.1.0"}
+    return {
+        "状态": "正常运行",
+        "版本": "0.1.0",
+        "status": "ok",
+        "version": "0.1.0",
+    }

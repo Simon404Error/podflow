@@ -1,7 +1,7 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 python-multipart==0.0.19
-notebooklm-py>=0.8.0
+notebooklm-py>=0.7.0
 celery[redis]==5.4.0
 redis==5.2.1
 sqlalchemy==2.0.36
