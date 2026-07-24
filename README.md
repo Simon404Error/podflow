@@ -1,166 +1,108 @@
-# 🎙️ PodFlow
+# 🎙️ PodFlow — 基于 NotebookLM 的 AI 播客生成平台
 
-**基于 NotebookLM 的 AI 播客生成平台** — 将网页、文本、YouTube 视频等任意内容，一键转化为自然流畅的 AI 双人对谈播客。
+将网页、文本、YouTube 视频等任意内容，一键转化为自然流畅的 AI 双人对谈播客。
 
-类似豆包 AI 播客，但基于 Google NotebookLM 的强大音频生成能力，由 notebooklm-py 驱动。
+> 类似豆包 AI 播客，基于 Google NotebookLM 的强大音频生成能力，由 notebooklm-py 驱动。
+
+## 🚀 傻瓜式使用（推荐）
+
+### 第一步：准备工作
+
+1. 安装 [Python 3.11+](https://www.python.org/downloads/)（安装时勾选「Add Python to PATH」）
+2. 安装 [Node.js 18+](https://nodejs.org/)（用于构建前端页面，只需安装一次）
+3. 拥有一个 Google 账号（需能访问 [NotebookLM](https://notebooklm.google.com)）
+
+### 第二步：下载并解压
+
+从 [Releases](https://github.com/Simon404Error/podflow/releases) 页面下载最新版本，解压到任意文件夹。
+
+### 第三步：登录 NotebookLM（仅首次）
+
+双击运行 **`登录NotebookLM.bat`**，按提示在浏览器中登录你的 Google 账号。
+
+### 第四步：启动
+
+双击运行 **`启动.bat`**，等待片刻，浏览器会自动打开 PodFlow 界面。
+
+### 第五步：开始使用
+
+1. 选择内容来源（网页链接 / 文本 / YouTube）
+2. 输入内容，点击「生成播客」
+3. 等待生成完成后，点击播放按钮收听
+
+---
+
+## 🖥️ 界面截图
+
+![主界面](https://github.com/Simon404Error/podflow/raw/main/docs/screenshot.png)
 
 ## ✨ 功能
 
 - **多源输入**：支持网页链接、纯文本、YouTube 视频三种内容来源
-- **一键生成**：提交内容后自动创建 Notebook、上传来源、生成播客、下载音频，全程自动化
-- **播客库管理**：所有生成的播客集中管理，支持播放、删除
-- **在线播放**：内置音频播放器，进度控制、静音切换
-- **实时状态**：生成进度实时可见（等待中 → 处理来源 → 生成中 → 完成）
-- **暗色界面**：深色主题，简洁高效
+- **一键生成**：提交后自动完成全部流程，无需任何手动操作
+- **播客库管理**：所有播客集中管理，支持播放、删除
+- **在线播放**：内置音频播放器，支持进度控制、静音
+- **实时状态**：生成进度实时显示（等待中 → 处理来源 → 生成中 → 完成）
+- **全中文界面**：从 API 文档到错误提示，全部中文
 
-## 🏗️ 技术架构
+## 📦 项目结构
 
 ```
-┌─────────────────────────────────┐
-│        Frontend (Next.js)        │
-│    React + TypeScript + Tailwind │
-│  内容输入 │ 播客库 │ 音频播放器    │
-└──────────────┬──────────────────┘
-               │ REST API
-┌──────────────▼──────────────────┐
-│      Backend (FastAPI)          │
-│   podcast CRUD │ 任务调度        │
-└──────────────┬──────────────────┘
-               │ notebooklm-py
-┌──────────────▼──────────────────┐
-│    Google NotebookLM API         │
-│  Audio Overview (Deep Dive)     │
-└─────────────────────────────────┘
+podflow/
+├── 启动.bat               # 一键启动脚本
+├── 登录NotebookLM.bat     # 首次登录脚本
+├── backend/               # Python FastAPI 后端
+│   └── app/
+│       ├── api/           # 播客 CRUD API
+│       ├── core/          # 配置、数据库
+│       ├── models/        # 数据模型
+│       └── services/      # NotebookLM 引擎
+├── frontend/              # Next.js 前端（构建后集成到后端）
+│   └── src/
+│       ├── app/           # 页面
+│       ├── components/    # UI 组件
+│       └── lib/           # API 客户端、工具函数
+└── docker-compose.yml     # Docker 部署（可选）
 ```
 
-## 🚀 快速开始
-
-### 前置要求
-
-- Python 3.11+
-- Node.js 18+ 
-- Google 账号（需有 NotebookLM 访问权限）
-- Redis（用于任务队列）
-
-### 1. 启动后端
+## 🔧 开发者使用
 
 ```bash
+# 后端
 cd backend
-
-# 创建虚拟环境
-python -m venv .venv
-.venv\Scripts\activate  # Windows
-# source .venv/bin/activate  # macOS / Linux
-
-# 安装依赖
 pip install -r requirements.txt
-playwright install chromium
-
-# 首次使用需登录 NotebookLM
 notebooklm login
+uvicorn app.main:app --port 8000 --reload
 
-# 启动服务
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-### 2. 启动前端
-
-```bash
+# 前端（开发模式，需要启动 dev server 做热重载）
 cd frontend
-
-# 安装依赖
 npm install
+npm run dev   # 然后访问 http://localhost:3000
 
-# 启动开发服务器
-npm run dev
-```
-
-### 3. 访问
-
-打开浏览器访问 **http://localhost:3000**
-
-### Docker 部署（推荐）
-
-```bash
-# 一键启动所有服务
-docker-compose up -d
-
-# 首次需要手动登录 NotebookLM
-docker-compose exec backend notebooklm login
-
-# 访问
-# 前端: http://localhost:3000
-# 后端 API: http://localhost:8000/docs
+# 生产模式（前端构建后由后端统一服务）
+cd frontend && npm run build
+cd ../backend && uvicorn app.main:app --port 8000
+# 访问 http://localhost:8000
 ```
 
 ## 📡 API 文档
 
-启动后端后访问 http://localhost:8000/docs 查看 Swagger 文档。
+启动后访问 http://localhost:8000/docs 查看中文 Swagger 文档。
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | `POST` | `/api/podcasts` | 创建播客生成任务 |
 | `GET` | `/api/podcasts` | 获取播客列表 |
-| `GET` | `/api/podcasts/{id}` | 获取单个播客详情 |
-| `GET` | `/api/podcasts/{id}/audio` | 流式播放/下载音频 |
+| `GET` | `/api/podcasts/{id}` | 查看播客详情 |
+| `GET` | `/api/podcasts/{id}/audio` | 播放/下载音频 |
 | `DELETE` | `/api/podcasts/{id}` | 删除播客 |
-
-## 📁 项目结构
-
-```
-podflow/
-├── backend/                    # FastAPI 后端
-│   ├── app/
-│   │   ├── api/                # API 路由
-│   │   │   ├── podcasts.py     # 播客 CRUD API
-│   │   │   └── schemas.py      # 请求/响应模型
-│   │   ├── core/               # 配置、数据库
-│   │   │   ├── config.py       # 应用配置
-│   │   │   └── database.py     # 数据库连接
-│   │   ├── models/
-│   │   │   └── podcast.py      # 播客数据模型
-│   │   ├── services/
-│   │   │   └── nlm_engine.py   # NotebookLM 播客引擎
-│   │   └── main.py             # FastAPI 入口
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend/                   # Next.js 前端
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── layout.tsx      # 根布局
-│   │   │   ├── page.tsx        # 主页面
-│   │   │   └── globals.css     # 全局样式
-│   │   ├── components/
-│   │   │   ├── ContentInput.tsx # 内容输入面板
-│   │   │   ├── PodcastCard.tsx  # 播客卡片
-│   │   │   └── AudioPlayer.tsx  # 音频播放器
-│   │   └── lib/
-│   │       ├── api.ts          # API 客户端
-│   │       └── utils.ts        # 工具函数
-│   ├── Dockerfile
-│   └── package.json
-├── docker-compose.yml          # Docker 编排
-└── README.md
-```
-
-## 🔧 配置说明
-
-后端配置通过环境变量设置（或创建 `backend/.env` 文件）：
-
-| 变量 | 默认值 | 说明 |
-|------|--------|------|
-| `DATABASE_URL` | `sqlite+aiosqlite:///./podflow.db` | 数据库连接 |
-| `REDIS_URL` | `redis://localhost:6379/0` | Redis 连接 |
-| `CORS_ORIGINS` | `["http://localhost:3000"]` | 允许的跨域来源 |
-| `STORAGE_DIR` | `./storage` | 音频文件存储目录 |
-| `NOTEBOOKLM_SESSION_DIR` | `./.nlm_sessions` | NotebookLM 会话目录 |
 
 ## ⚠️ 注意事项
 
-- 本项目使用 Google NotebookLM 的非公开 API（通过 notebooklm-py），Google 可能随时变更接口，届时需要更新依赖
+- 使用 Google NotebookLM 非公开 API，Google 可能随时变更接口
 - 需要有效的 Google 账号且有 NotebookLM 访问权限
 - 免费用户的 NotebookLM 有每日使用配额限制
-- 初次使用需运行 `notebooklm login` 进行 Google 账号认证
+- 首次使用务必先运行「登录NotebookLM.bat」
 
 ## 🔗 依赖的开源项目
 
