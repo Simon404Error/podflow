@@ -1,0 +1,10 @@
+__pycache__
+*.pyc
+.venv
+venv
+*.db
+.nlm_sessions
+storage
+.git
+.gitignore
+.env
